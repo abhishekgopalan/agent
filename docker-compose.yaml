@@ -1,0 +1,45 @@
+
+services:
+  langchain-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: langchain-agent
+    image: langchain-agent:latest
+    
+    # Environment variables for Ollama connection
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+      - OLLAMA_MODEL=mistral-nemo
+      - PYTHONUNBUFFERED=1
+    
+    # Mount volumes for development
+    volumes:
+      - ./src:/app/src
+      - ./data:/app/data
+      - ./logs:/app/logs
+    
+    # Network configuration to access Windows host
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    # Keep container running for interactive use
+    stdin_open: true
+    tty: true
+    # Keep the main process alive using tail so the container doesn't exit
+    command: tail -F /dev/null
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Optional: Map ports if you want to expose an API
+    ports:
+      - "8888:8888"
+
+
+# Optional: Create named volumes for persistent data
+volumes:
+  agent-data:
+    driver: local
+  agent-logs:
+    driver: local
